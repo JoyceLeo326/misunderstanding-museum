@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="误会博物馆：写下一段没说清的对话，比较三条沟通路径，确认并下载一份能继续修改的沟通档案。">
   <meta name="theme-color" content="#3e0b18">
   <meta name="color-scheme" content="light">
@@ -347,7 +347,14 @@
             <p>反馈先成为提案，只有再次确认才会进入下一版本。</p>
           </header>
           <div class="version-proposal" data-version-proposal hidden>
-            <div><span data-proposal-version>V2 · 等待确认</span><strong>这一轮实际会改变什么</strong></div>
+            <div class="proposal-header">
+              <div>
+                <span data-proposal-version>V2 · 等待确认</span>
+                <strong>这一轮实际会改变什么</strong>
+              </div>
+              <span class="reconfirm-badge" data-reconfirm-badge>需重新确认</span>
+            </div>
+            <div class="proposal-compare" data-proposal-compare></div>
             <ul data-proposal-diff><li>等待新的关系线索或真实回应。</li></ul>
           </div>
           <ol class="decision-history" data-decision-history>
@@ -428,32 +435,34 @@
         <aside class="collection-inspector" data-collection-inspector aria-live="polite" aria-labelledby="inspector-title" data-reveal>
           <button type="button" class="inspector-close" data-close-inspector aria-label="关闭藏品详情">×</button>
           <div class="inspector-stamp"><span data-inspector-number>001</span><small data-inspector-wing>异乡生活展厅</small></div>
-          <p class="inspector-kicker">正在查看</p>
-          <p class="inspector-provenance" data-inspector-source>内容来源 · 编辑复合故事</p>
-          <h3 id="inspector-title" data-inspector-original>“吃了吗？”</h3>
-          <div class="inspector-nav" aria-label="切换藏品">
-            <button type="button" data-prev-exhibit><span aria-hidden="true">←</span> 上一件</button>
-            <span data-inspector-position>1 / 12</span>
-            <button type="button" data-next-exhibit>下一件 <span aria-hidden="true">→</span></button>
+          <div class="inspector-body">
+            <p class="inspector-kicker">正在查看</p>
+            <p class="inspector-provenance" data-inspector-source>内容来源 · 编辑复合故事</p>
+            <h3 id="inspector-title" data-inspector-original>“吃了吗？”</h3>
+            <div class="inspector-nav" aria-label="切换藏品">
+              <button type="button" data-prev-exhibit><span aria-hidden="true">←</span> 上一件</button>
+              <span data-inspector-position>1 / 12</span>
+              <button type="button" data-next-exhibit>下一件 <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="inspector-visual-switch" role="group" aria-label="切换这件藏品的误读与语境插画">
+              <button type="button" data-inspector-visual-mode="misread" aria-pressed="true">误读发生</button>
+              <button type="button" data-inspector-visual-mode="context" aria-pressed="false">补上语境</button>
+            </div>
+            <figure class="inspector-scene" data-inspector-scene>
+              <img src="assets/story/mis-001-misread.webp" alt="餐桌旁，一位来访者把“吃了吗”理解成需要精确回答的饮食询问，另一人想表达的关心停在两人之间。" width="1440" height="960" loading="lazy" decoding="async">
+              <figcaption><strong data-inspector-scene-label>误读发生处</strong><span data-inspector-scene-caption>字面回答得很完整，关心却没有被听见。</span><small data-inspector-scene-provenance>编辑插画 · 人物与场景均为虚构复合</small></figcaption>
+            </figure>
+            <div class="inspector-row"><span>字面听见</span><p data-inspector-literal>你是否已经吃过饭？</p></div>
+            <div class="inspector-row"><span>一种语境</span><p data-inspector-context>我在想你，也想知道你今天有没有照顾好自己。</p></div>
+            <div class="inspector-row"><span>共同注释</span><p data-inspector-question>在你的关系里，这句话通常是什么意思？</p></div>
+            <div class="context-coordinates" aria-label="编辑定性坐标，1 表示较弱，5 表示较强">
+              <div class="coordinate-head"><span>编辑定性坐标</span><small>1 弱 · 5 强</small></div>
+              <div class="coordinate-row" data-coordinate="literal"><span>字面直达</span><i><b></b></i><em>4 / 5</em></div>
+              <div class="coordinate-row" data-coordinate="relation"><span>关系依赖</span><i><b></b></i><em>4 / 5</em></div>
+              <div class="coordinate-row" data-coordinate="elastic"><span>语境弹性</span><i><b></b></i><em>3 / 5</em></div>
+            </div>
+            <button type="button" class="inspector-action" data-open-lab>带到语境观察室 <span aria-hidden="true">→</span></button>
           </div>
-          <div class="inspector-visual-switch" role="group" aria-label="切换这件藏品的误读与语境插画">
-            <button type="button" data-inspector-visual-mode="misread" aria-pressed="true">误读发生</button>
-            <button type="button" data-inspector-visual-mode="context" aria-pressed="false">补上语境</button>
-          </div>
-          <figure class="inspector-scene" data-inspector-scene>
-            <img src="assets/story/mis-001-misread.webp" alt="餐桌旁，一位来访者把“吃了吗”理解成需要精确回答的饮食询问，另一人想表达的关心停在两人之间。" width="1440" height="960" loading="lazy" decoding="async">
-            <figcaption><strong data-inspector-scene-label>误读发生处</strong><span data-inspector-scene-caption>字面回答得很完整，关心却没有被听见。</span><small data-inspector-scene-provenance>编辑插画 · 人物与场景均为虚构复合</small></figcaption>
-          </figure>
-          <div class="inspector-row"><span>字面听见</span><p data-inspector-literal>你是否已经吃过饭？</p></div>
-          <div class="inspector-row"><span>一种语境</span><p data-inspector-context>我在想你，也想知道你今天有没有照顾好自己。</p></div>
-          <div class="inspector-row"><span>共同注释</span><p data-inspector-question>在你的关系里，这句话通常是什么意思？</p></div>
-          <div class="context-coordinates" aria-label="编辑定性坐标，1 表示较弱，5 表示较强">
-            <div class="coordinate-head"><span>编辑定性坐标</span><small>1 弱 · 5 强</small></div>
-            <div class="coordinate-row" data-coordinate="literal"><span>字面直达</span><i><b></b></i><em>4 / 5</em></div>
-            <div class="coordinate-row" data-coordinate="relation"><span>关系依赖</span><i><b></b></i><em>4 / 5</em></div>
-            <div class="coordinate-row" data-coordinate="elastic"><span>语境弹性</span><i><b></b></i><em>3 / 5</em></div>
-          </div>
-          <button type="button" class="inspector-action" data-open-lab>带到语境观察室 <span aria-hidden="true">→</span></button>
         </aside>
       </div>
     </section>
@@ -462,10 +471,25 @@
       <div class="section-marker light" aria-hidden="true"><span>04</span>语境观察室</div>
       <div class="lab-heading" data-reveal>
         <div>
-          <p class="eyebrow">MIS-002 · 关系展厅</p>
+          <p class="eyebrow" data-lab-meta>MIS-002 · 关系展厅</p>
           <h2 id="lab-title" data-text-reveal>把一句“你先忙吧”，<br>放回四束光里。</h2>
         </div>
-        <p>从原话出发，依次补上字面、语气与关系线索，看看理解怎样在前后文中慢慢变得清晰。</p>
+        <p data-lab-lead>从原话出发，依次补上字面、语气与关系线索，看看理解怎样在前后文中慢慢变得清晰。</p>
+      </div>
+
+      <div class="lab-switcher" data-lab-switcher role="group" aria-label="在 12 件馆藏之间切换观察" data-reveal>
+        <button type="button" data-lab-exhibit="MIS-001" aria-pressed="false"><span>001</span>吃了吗？</button>
+        <button type="button" data-lab-exhibit="MIS-002" aria-pressed="true"><span>002</span>你先忙吧</button>
+        <button type="button" data-lab-exhibit="MIS-003" aria-pressed="false"><span>003</span>ㅋㅋㅋ</button>
+        <button type="button" data-lab-exhibit="MIS-004" aria-pressed="false"><span>004</span>改天约</button>
+        <button type="button" data-lab-exhibit="MIS-005" aria-pressed="false"><span>005</span>随便</button>
+        <button type="button" data-lab-exhibit="MIS-006" aria-pressed="false"><span>006</span>我没事</button>
+        <button type="button" data-lab-exhibit="MIS-007" aria-pressed="false"><span>007</span>多穿点</button>
+        <button type="button" data-lab-exhibit="MIS-008" aria-pressed="false"><span>008</span>有空来玩</button>
+        <button type="button" data-lab-exhibit="MIS-009" aria-pressed="false"><span>009</span>入坑</button>
+        <button type="button" data-lab-exhibit="MIS-010" aria-pressed="false"><span>010</span>我担杀疯了</button>
+        <button type="button" data-lab-exhibit="MIS-011" aria-pressed="false"><span>011</span>收到</button>
+        <button type="button" data-lab-exhibit="MIS-012" aria-pressed="false"><span>012</span>哈哈</button>
       </div>
 
       <div class="lab-workbench" data-reveal>
@@ -481,7 +505,39 @@
           <p data-lab-copy>短短五个字，信息完整，语气却留了白。它可能是体谅，也可能藏着一点失落，还可能只是在温和地结束对话。</p>
           <div class="lab-question"><span>观察问题</span><strong data-lab-question>如果暂时不看前后文，你会先听见哪一种情绪？</strong></div>
         </div>
-        <div class="lab-scale" aria-hidden="true"><span>听见</span><i></i><i></i><i></i><i></i><span>理解</span></div>
+        <div class="tone-lab" data-tone-lab>
+          <div class="tone-lab-head">
+            <div>
+              <span>语气与标点对照 · TONE SHIFT</span>
+              <small>同一个意思换一个标点、尾音或前提，看接收者的防御感怎样改变</small>
+            </div>
+            <div class="tone-modes" role="group" aria-label="选择语气与标点对照状态">
+              <button type="button" data-tone-mode="original" aria-pressed="true">原句状态</button>
+              <button type="button" data-tone-mode="period" aria-pressed="false">收紧句号。</button>
+              <button type="button" data-tone-mode="soft" aria-pressed="false">放软尾音~</button>
+              <button type="button" data-tone-mode="premise" aria-pressed="false">补一句前提</button>
+            </div>
+          </div>
+          <div class="tone-lab-body" aria-live="polite">
+            <div class="tone-phrasing">
+              <span>当前措辞</span>
+              <strong data-tone-phrasing>“你先忙吧”</strong>
+            </div>
+            <div class="tone-reading">
+              <span>对方可能读出的意思</span>
+              <p data-tone-reading>可能是真的体谅，也可能藏着一点被冷落后的退让，接收者很难确定要不要立刻追问。</p>
+              <small data-tone-cue>语用线索 · 无标点短句留下双重解读：结束对话或等待挽留。</small>
+            </div>
+            <div class="tone-meter-wrap">
+              <div class="tone-meter-head">
+                <span>防御风险</span>
+                <em data-tone-defense-label>3 / 5 · 语义留白 · 依赖关系</em>
+              </div>
+              <div class="tone-meter-bar" data-tone-meter style="--tone-level: 3"><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-scale" data-lab-scale aria-hidden="true"><span>听见</span><i class="is-active"></i><i></i><i></i><i></i><span>理解</span></div>
       </div>
     </section>
 
@@ -547,6 +603,7 @@
           <div class="card-export-actions">
             <button class="copy-card" type="button" data-copy-card>复制这张藏品卡</button>
             <button class="copy-card" type="button" data-download-card>下载 Markdown</button>
+            <button class="copy-card copy-card-poster" type="button" data-download-poster>下载展签海报 PNG</button>
           </div>
           <p class="copy-status" data-copy-status aria-live="polite"></p>
         </div>
@@ -561,6 +618,14 @@
           <h2 id="studio-title" data-text-reveal>一座博物馆，<br>怎样持续长出新藏品？</h2>
         </div>
         <p>把一次性的故事，沉淀成可持续收集、编辑、共同注释与复盘的内容结构。</p>
+      </div>
+
+      <div class="studio-arch-bar" data-reveal>
+        <div>
+          <span>PRODUCT ARCHITECTURE · STATE MACHINE</span>
+          <strong>查看确定性路由矩阵、人机协同状态机与零后端安全边界</strong>
+        </div>
+        <button class="button button-quiet studio-arch-trigger" type="button" data-open-architecture>查看产品架构与状态机图解 <span aria-hidden="true">→</span></button>
       </div>
 
       <div class="studio-grid">
@@ -640,6 +705,94 @@
     <div class="footer-brand"><img class="brand-mark" src="assets/brand/museum-mark.svg" alt="" width="36" height="36"><div><strong>误会博物馆</strong><p>语言可以被翻译，关系需要被理解。</p></div></div>
     <a href="#home">回到入口 <span aria-hidden="true">↑</span></a>
   </footer>
+
+  <div class="arch-drawer-backdrop" data-arch-backdrop hidden></div>
+  <aside class="arch-drawer" data-arch-drawer role="dialog" aria-modal="true" aria-labelledby="arch-drawer-title" hidden>
+    <div class="arch-drawer-head">
+      <div>
+        <span>SYSTEM ARCHITECTURE · V6.0</span>
+        <h3 id="arch-drawer-title">产品架构与人机协同状态机</h3>
+      </div>
+      <button type="button" class="arch-drawer-close" data-close-architecture aria-label="关闭产品架构与状态机图解">×</button>
+    </div>
+    <div class="arch-drawer-body">
+      <section class="arch-block">
+        <h4>01 · 确定性路由矩阵（关系 × 视角 × 目标）</h4>
+        <p>所有路线与候选排序均由纯函数引擎 <code>mission.js</code> 确定性计算，无黑盒模型漂移：关系与目标决定 Top 3 馆藏入口，视角与真实反馈动态重排三条带取舍路径（直接澄清 / 双向复述 / 留出边界）。</p>
+        <div class="arch-matrix-wrap">
+          <table class="arch-matrix">
+            <thead>
+              <tr>
+                <th>关系场景</th>
+                <th>确认关心</th>
+                <th>保留边界</th>
+                <th>修复误读</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>亲密 · 伴侣</th>
+                <td>MIS-001 → 002 → 006</td>
+                <td>MIS-006 → 005 → 002</td>
+                <td>MIS-002 → 001 → 005</td>
+              </tr>
+              <tr>
+                <th>工作 · 同事</th>
+                <td>MIS-004 → 011 → 005</td>
+                <td>MIS-011 → 004 → 005</td>
+                <td>MIS-005 → 011 → 004</td>
+              </tr>
+              <tr>
+                <th>跨文化 · 异乡朋友</th>
+                <td>MIS-007 → 001 → 008</td>
+                <td>MIS-008 → 004 → 006</td>
+                <td>MIS-001 → 008 → 007</td>
+              </tr>
+              <tr>
+                <th>同好 · 兴趣圈</th>
+                <td>MIS-003 → 009 → 010</td>
+                <td>MIS-010 → 012 → 003</td>
+                <td>MIS-009 → 003 → 012</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="arch-block">
+        <h4>02 · 可审计人机协同状态机（Human-in-the-Loop）</h4>
+        <p>和解工作台强制要求人工确认门禁：任何反馈只先形成“待确认提案”，不自动覆写历史版本；只有使用者接受取舍并二次确认后，才会写入不可篡改的版本决策链。</p>
+        <ol class="arch-state-flow">
+          <li><span>S1</span><strong>V1 提案</strong><small>事件底稿 + 三视角 + 三路径</small></li>
+          <li><span>S2</span><strong>人工确认</strong><small>显式接受取舍，解锁档案导出</small></li>
+          <li><span>S3</span><strong>对话回访</strong><small>回填真实回应（理解 / 模糊 / 压力 / 具体）</small></li>
+          <li><span>S4</span><strong>V2 差异提案</strong><small>旧确认自动失效，并排高亮 V1→V2 变更</small></li>
+          <li><span>S5</span><strong>重新确认</strong><small>保留 V1 记录，追加 V2 与结构化增量</small></li>
+        </ol>
+      </section>
+
+      <section class="arch-block">
+        <h4>03 · 零后端隐私与同源安全边界</h4>
+        <div class="arch-pillars">
+          <article>
+            <span>CORE MODULES</span>
+            <strong>三层零依赖模块</strong>
+            <p><code>mission.js</code>（路由/状态差/语用对照）、<code>visual-core.js</code>（24 张两联画 + HTML5 Canvas 展签导出）、<code>script.js</code>（无障碍交互与离线恢复）。</p>
+          </article>
+          <article>
+            <span>STRICT CSP</span>
+            <strong>严格同源内容安全策略</strong>
+            <p><code>default-src 'self'; script-src 'self'; img-src 'self' data: blob:</code>，零外部 CDN、零外部字体、零第三方追踪、零后台 API 传输。</p>
+          </article>
+          <article>
+            <span>RELEASE GATES</span>
+            <strong>自动化质量与安全门禁</strong>
+            <p>Node 原生测试套件 + 语法检查 + <code>dist/</code> 静态同源构建 + 源码与产物双重凭据扫描，GitHub Pages 与 Vercel 发布同一验证产物。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </aside>
 
   <nav class="mobile-nav" aria-label="移动端主要导航">
     <a href="#home"><span aria-hidden="true">⌂</span><small>入口</small></a>

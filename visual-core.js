@@ -189,9 +189,305 @@
     return phase === 'context' ? pair.context : pair.misread;
   }
 
+  var OUTER_QUOTES_RE = /^[\s“”"'‘’「」『』]+|[\s“”"'‘’「」『』]+$/g;
+
+  function cleanPlaqueText(value, fallback, maxLength) {
+    var raw = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+    var text = raw || (typeof fallback === 'string' ? fallback : '');
+    return maxLength ? text.slice(0, maxLength) : text;
+  }
+
+  function cleanPlaqueQuote(value, fallback) {
+    var raw = typeof value === 'string' ? value.trim() : '';
+    var stripped = raw.replace(OUTER_QUOTES_RE, '').trim();
+    if (!stripped && typeof fallback === 'string') {
+      stripped = fallback.trim().replace(OUTER_QUOTES_RE, '').trim();
+    }
+    return stripped || '把那句话写在这里';
+  }
+
+  function buildPlaquePosterSpec(input) {
+    var data = input && typeof input === 'object' ? input : {};
+    var cleanedOriginal = cleanPlaqueQuote(data.original, '把那句话写在这里');
+    var badge = cleanPlaqueText(data.accession, 'MIS-NEW', 16).toUpperCase();
+    var wing = cleanPlaqueText(data.wing, '关系展厅', 20);
+    return {
+      width: 1080,
+      height: 1350,
+      gridStep: 45,
+      palette: {
+        paper: '#FAF5ED',
+        ink: '#420F1B',
+        inkSoft: '#6D2B3D',
+        body: '#281F21',
+        muted: '#74686A',
+        brass: '#A8753D',
+        line: '#DDD0C7',
+        highlightBg: '#F3E6E3',
+        grid: 'rgba(66, 15, 27, 0.045)'
+      },
+      badge: badge,
+      wing: wing,
+      seriesLabel: 'ONLINE EXHIBITION · S01',
+      cleanedOriginal: cleanedOriginal,
+      quotedOriginal: '“' + cleanedOriginal + '”',
+      sections: [
+        {
+          code: '01',
+          label: '我真正想表达 · INTENDED MEANING',
+          body: cleanPlaqueText(data.meaning, '真正想说的话，会出现在这里。', 140),
+          highlighted: false
+        },
+        {
+          code: '02',
+          label: '对方当时听成 · LITERAL MISREAD',
+          body: cleanPlaqueText(data.misread, '另一种理解，会出现在这里。', 140),
+          highlighted: false
+        },
+        {
+          code: '03',
+          label: '后来补上的下一句 · NEXT SENTENCE',
+          body: cleanPlaqueText(data.resolution, '先回应字面，再补上还没说出口的语境。', 160),
+          highlighted: true
+        }
+      ],
+      sealText: '误',
+      footerTagline: '每个字都懂了，不代表已经理解。',
+      brandTitle: '误会博物馆 · 语言可以被翻译，关系需要被理解'
+    };
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    var chars = Array.from(String(text || ''));
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < chars.length; i += 1) {
+      var ch = chars[i];
+      if (ch === '\n') {
+        lines.push(current);
+        current = '';
+        if (maxLines && lines.length >= maxLines) return lines;
+        continue;
+      }
+      var candidate = current + ch;
+      if (current && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(current);
+        current = ch;
+        if (maxLines && lines.length >= maxLines) {
+          var last = lines[maxLines - 1];
+          lines[maxLines - 1] = last.length > 1 ? last.slice(0, -1) + '…' : last;
+          return lines;
+        }
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  }
+
+  function renderPlaqueToCanvas(canvas, input) {
+    var spec = buildPlaquePosterSpec(input);
+    if (!canvas || typeof canvas.getContext !== 'function') return spec;
+    canvas.width = spec.width;
+    canvas.height = spec.height;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return spec;
+
+    var p = spec.palette;
+    var serifFont = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif';
+    var sansFont = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+    var monoFont = '"SFMono-Regular", "Consolas", "Courier New", monospace';
+
+    ctx.fillStyle = p.paper;
+    ctx.fillRect(0, 0, spec.width, spec.height);
+
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (var gx = spec.gridStep; gx < spec.width; gx += spec.gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, spec.height);
+      ctx.stroke();
+    }
+    for (var gy = spec.gridStep; gy < spec.height; gy += spec.gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(spec.width, gy);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = p.ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, spec.width - 48, spec.height - 48);
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(34, 34, spec.width - 68, spec.height - 68);
+
+    ctx.fillStyle = p.ink;
+    ctx.fillRect(34, 34, 92, spec.height - 68);
+    ctx.fillStyle = p.brass;
+    ctx.fillRect(126, 34, 3, spec.height - 68);
+
+    ctx.save();
+    ctx.translate(80, spec.height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = p.paper;
+    ctx.font = '700 20px ' + monoFont;
+    ctx.fillText(spec.badge + '   ·   ' + spec.wing + '   ·   MISUNDERSTANDING MUSEUM', 0, 0);
+    ctx.restore();
+
+    var left = 176;
+    var contentW = 824;
+
+    ctx.fillStyle = p.ink;
+    ctx.fillRect(left, 76, 160, 44);
+    ctx.fillStyle = p.paper;
+    ctx.font = '700 19px ' + monoFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(spec.badge, left + 80, 99);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = p.inkSoft;
+    ctx.font = '700 22px ' + sansFont;
+    ctx.fillText(spec.wing, left + 180, 99);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = p.brass;
+    ctx.font = '700 17px ' + monoFont;
+    ctx.fillText(spec.seriesLabel, left + contentW, 99);
+
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, 144);
+    ctx.lineTo(left + contentW, 144);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = p.brass;
+    ctx.font = '700 18px ' + monoFont;
+    ctx.fillText('当时的原话 · ORIGINAL UTTERANCE', left, 184);
+
+    var quoteLen = Array.from(spec.quotedOriginal).length;
+    var quoteSize = quoteLen <= 11 ? 62 : (quoteLen <= 20 ? 50 : 42);
+    ctx.fillStyle = p.ink;
+    ctx.font = '900 ' + String(quoteSize) + 'px ' + serifFont;
+    var quoteLines = wrapCanvasText(ctx, spec.quotedOriginal, contentW, 3);
+    var quoteY = 228;
+    var quoteLineH = Math.round(quoteSize * 1.36);
+    quoteLines.forEach(function (line, idx) {
+      ctx.fillText(line, left, quoteY + idx * quoteLineH);
+    });
+
+    var dividerY = Math.min(486, quoteY + quoteLines.length * quoteLineH + 40);
+    var centerX = left + contentW / 2;
+    ctx.strokeStyle = p.brass;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(left, dividerY);
+    ctx.lineTo(centerX - 38, dividerY);
+    ctx.moveTo(centerX + 38, dividerY);
+    ctx.lineTo(left + contentW, dividerY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(centerX, dividerY, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = p.brass;
+    ctx.font = '900 22px ' + serifFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('译', centerX, dividerY + 1);
+
+    var cursorY = dividerY + 54;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+
+    spec.sections.forEach(function (section) {
+      if (!section.highlighted) {
+        ctx.fillStyle = p.brass;
+        ctx.font = '700 18px ' + monoFont;
+        ctx.fillText(section.code + ' · ' + section.label, left, cursorY);
+        cursorY += 36;
+        ctx.fillStyle = p.body;
+        ctx.font = '600 26px ' + sansFont;
+        var lines = wrapCanvasText(ctx, section.body, contentW, 3);
+        lines.forEach(function (line) {
+          ctx.fillText(line, left, cursorY);
+          cursorY += 40;
+        });
+        cursorY += 18;
+        ctx.strokeStyle = p.line;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(left, cursorY);
+        ctx.lineTo(left + contentW, cursorY);
+        ctx.stroke();
+        cursorY += 28;
+      } else {
+        ctx.font = '900 27px ' + serifFont;
+        var nextLines = wrapCanvasText(ctx, section.body, contentW - 54, 4);
+        var boxH = Math.min(248, 72 + nextLines.length * 42 + 24);
+        var boxY = Math.min(cursorY, 1138 - boxH);
+        ctx.fillStyle = p.highlightBg;
+        ctx.fillRect(left, boxY, contentW, boxH);
+        ctx.fillStyle = p.brass;
+        ctx.fillRect(left, boxY, 6, boxH);
+        ctx.font = '700 18px ' + monoFont;
+        ctx.fillText(section.code + ' · ' + section.label, left + 28, boxY + 24);
+        ctx.fillStyle = p.ink;
+        ctx.font = '900 27px ' + serifFont;
+        nextLines.forEach(function (line, idx) {
+          ctx.fillText(line, left + 28, boxY + 62 + idx * 42);
+        });
+      }
+    });
+
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, 1172);
+    ctx.lineTo(left + contentW, 1172);
+    ctx.stroke();
+
+    ctx.fillStyle = p.inkSoft;
+    ctx.font = '900 24px ' + serifFont;
+    ctx.fillText(spec.footerTagline, left, 1202);
+    ctx.fillStyle = p.muted;
+    ctx.font = '600 17px ' + sansFont;
+    ctx.fillText(spec.brandTitle, left, 1244);
+
+    ctx.save();
+    ctx.translate(left + contentW - 48, 1236);
+    ctx.rotate(-0.14);
+    ctx.strokeStyle = p.brass;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 35, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = p.brass;
+    ctx.font = '900 32px ' + serifFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(spec.sealText, 0, 2);
+    ctx.restore();
+
+    return spec;
+  }
+
   return {
     EXHIBIT_VISUALS: EXHIBIT_VISUALS,
     getExhibitVisual: getExhibitVisual,
+    buildPlaquePosterSpec: buildPlaquePosterSpec,
+    renderPlaqueToCanvas: renderPlaqueToCanvas,
     provenance: provenance
   };
 }));
