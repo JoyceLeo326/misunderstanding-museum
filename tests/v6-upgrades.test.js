@@ -126,14 +126,14 @@ test('CSS fixes tablet <=1024px stacking, full-bleed dark horizontal padding, sp
   assert.match(css, /\.collection-inspector h3\s*\{[^}]*word-break:\s*keep-all/);
 });
 
-test('v6.0 UI upgrades, scroll-reveal guards, and version metadata are wired cleanly', () => {
+test('v7.0 UI upgrades, scroll-reveal guards, and version metadata are wired cleanly', () => {
   const html = read('index.html');
   const script = read('script.js');
   const pkg = JSON.parse(read('package.json'));
   const sw = read('sw.js');
 
-  assert.equal(pkg.version, '6.0.0');
-  assert.match(sw, /misunderstanding-museum-v13/);
+  assert.equal(pkg.version, '7.0.0');
+  assert.match(sw, /misunderstanding-museum-v14/);
   assert.match(html, /data-lab-switcher/);
   for (let i = 1; i <= 12; i += 1) {
     const id = `MIS-${String(i).padStart(3, '0')}`;
@@ -148,4 +148,78 @@ test('v6.0 UI upgrades, scroll-reveal guards, and version metadata are wired cle
   assert.match(script, /hashchange/);
   assert.match(script, /museum:open-lab/);
   assert.match(script, /renderPlaqueToCanvas/);
+});
+
+test('CSS enforces base img height: auto reset and strict 3:2 ratio across all five story artwork slots', () => {
+  const css = read('styles.css');
+
+  assert.match(
+    css,
+    /img\s*,\s*(?:picture\s*,\s*)?svg\s*\{[^}]*height:\s*auto;/,
+    'base media reset must enforce height: auto on img'
+  );
+
+  const storyImageSelectors = [
+    '.lens-scene img',
+    '.featured-diptych img',
+    '.strategy-card img',
+    '.card-scene img',
+    '.inspector-scene img'
+  ];
+
+  storyImageSelectors.forEach((selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      css,
+      new RegExp(`${escaped}\\s*\\{[^}]*aspect-ratio:\\s*3\\s*\\/\\s*2;`),
+      `${selector} must enforce aspect-ratio: 3 / 2`
+    );
+    assert.match(
+      css,
+      new RegExp(`${escaped}\\s*\\{[^}]*object-fit:\\s*cover;`),
+      `${selector} must enforce object-fit: cover`
+    );
+    assert.match(
+      css,
+      new RegExp(`${escaped}\\s*\\{[^}]*height:\\s*auto;`),
+      `${selector} must keep height: auto`
+    );
+  });
+
+  assert.doesNotMatch(
+    css,
+    /\.lens-scene img\s*\{[^}]*aspect-ratio:\s*auto/,
+    'no responsive rule may override .lens-scene img to aspect-ratio: auto'
+  );
+  assert.doesNotMatch(
+    css,
+    /\.lens-scene img\s*\{[^}]*height:\s*100%/,
+    'no responsive rule may stretch .lens-scene img to height: 100%'
+  );
+});
+
+test('all twenty-four story artworks are valid WebP files under 300 KiB', () => {
+  const storyDir = path.join(root, 'assets', 'story');
+  const expectedFiles = [];
+  for (let i = 1; i <= 12; i += 1) {
+    const code = String(i).padStart(3, '0');
+    expectedFiles.push(`mis-${code}-misread.webp`, `mis-${code}-context.webp`);
+  }
+
+  assert.equal(expectedFiles.length, 24);
+  expectedFiles.forEach((filename) => {
+    const filePath = path.join(storyDir, filename);
+    assert.ok(fs.existsSync(filePath), `missing story WebP asset: ${filename}`);
+    const stat = fs.statSync(filePath);
+    assert.ok(stat.size > 12 && stat.size < 300 * 1024, `${filename} size ${stat.size} must be under 300 KiB`);
+    const header = Buffer.alloc(12);
+    const fd = fs.openSync(filePath, 'r');
+    try {
+      fs.readSync(fd, header, 0, 12, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    assert.equal(header.subarray(0, 4).toString('ascii'), 'RIFF', `${filename} must start with RIFF`);
+    assert.equal(header.subarray(8, 12).toString('ascii'), 'WEBP', `${filename} must declare WEBP format`);
+  });
 });
